@@ -1,0 +1,22 @@
+<launch>
+  <!-- The four launch files of the README without the Gazebo GUI and RViz, plus the authors' way-point follower. -->
+
+  <include file="$(find jackal_gazebo)/launch/cpr_inspection.launch">
+    <arg name="gui" value="false" />
+  </include>
+  <include file="$(find vsgp_gen_mdl)/launch/occ_surface.launch">
+    <arg name="viz" value="false" />
+  </include>
+  <include file="$(find vsgp_gen_mdl)/launch/scout.launch" />
+  <include file="$(find vsgp_gen_mdl)/launch/base.launch" />
+
+  <node name="tracking_pid" pkg="waypts_nav_pid" type="tracking_pid_node.py" output="log" />
+  <node name="send_waypt" pkg="waypts_nav_pid" type="send_waypts.py" output="log">
+    <remap from="/need_waypoint" to="/need_waypoint_1hz" />
+  </node>
+  <!-- The follower asks for a way-point on every odometry message (about 170 Hz); on a slow machine several requests are
+       answered before the first goal arrives and way-points are skipped (once 7 to 11, and the robot met a wall). -->
+  <node name="request_throttle" pkg="topic_tools" type="throttle"
+        args="messages /need_waypoint 1.0 /need_waypoint_1hz" />
+
+</launch>
